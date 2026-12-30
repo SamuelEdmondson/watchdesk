@@ -4,7 +4,7 @@ Sixteen live cameras at a time on a 1990s security desk, picked from about 2,800
 
 Open the page on a phone in Chrome, then use the menu's **Add to Home screen**.
 
-**On a TV:** open `samueledmondson.github.io/watchdesk/tv` in its browser for one big camera and the map, changing every half minute. `pi-kiosk.sh` turns a Raspberry Pi 4 into a Watchdesk television.
+**On a TV:** open `samueledmondson.github.io/watchdesk/tv` in its browser for one big camera and the map, changing every fifteen seconds until it has shown them all. `pi-kiosk.sh` turns a Raspberry Pi 4 into a Watchdesk television.
 
 ## Whose video this is
 
