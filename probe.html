@@ -25,7 +25,7 @@ async function one(u){let step='list';try{
   return 'OK,'+codec.replace(/,/g,'+')+','+res+','+(n>>10)+'K,'+(t.includes('EXT-X-MAP')?'mp4':'ts')+','+((t.match(/TARGETDURATION:(\d+)/)||[])[1]||'')
 }catch(e){return (e.name==='TimeoutError'?'T':'X')+step}}
 (async()=>{const l=(await(await fetch(file)).text()).split('\n').slice(+a||0,+b||undefined),out=[];let i=0,done=0;
-await Promise.all(Array.from({length:40},async()=>{while(i<l.length){const k=i++;out[k]=await one(l[k]);done++;s.textContent=done+' of '+l.length}}));
+await Promise.all(Array.from({length:location.hash.includes("slow")?8:40},async()=>{while(i<l.length){const k=i++;out[k]=await one(l[k]);done++;s.textContent=done+' of '+l.length}}));
 const cls=r=>{if(!r.startsWith('OK'))return '.';const w=+r.split(',')[2].split('x')[0];return 'abcdefg'[[400,650,800,1100,1300,2000].findIndex(m=>w<=m)]??'g'};
   o.textContent=location.hash.includes('full')?out.map((r,k)=>k+':'+r).join(' '):out.map(cls).join('').match(/.{1,100}/g).join('\n')+'\n'+Object.entries(out.reduce((m,r)=>(r=r.startsWith('OK')?'OK':r,m[r]=(m[r]||0)+1,m),{})).join(' ');s.textContent='FINISHED '+l.length+', '+out.filter(r=>r.startsWith('OK')).length+' OK'})()
 </script>
