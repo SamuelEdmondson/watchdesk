@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Sound check</title><style>pre{font:12px monospace}</style><p id=s>Checking which cameras send sound.</p><pre id=o></pre><script>
+// One piece of video per camera: does it carry an AAC sound track that is not just silence?
+const s=document.getElementById('s'),get=async u=>{const r=await fetch(u,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw 0;return r};
+async function one(u){try{let r=await get(u),t=await r.text(),at=r.url;
+  if(t.includes('#EXT-X-STREAM-INF')){at=new URL(t.split('\n').find(l=>l.trim()&&l[0]!=='#').trim(),at).href;r=await get(at);t=await r.text()}
+  const L=t.split('\n').map(l=>l.trim()).filter(l=>l&&l[0]!=='#'),map=(t.match(/EXT-X-MAP:URI="([^"]+)/)||[])[1];
+  if(map){const b=new Uint8Array(await(await get(new URL(map,at).href)).arrayBuffer());return new TextDecoder('latin1').decode(b).includes('mp4a')?1:0}
+  const b=new Uint8Array(await(await get(new URL(L[L.length-1],at).href)).arrayBuffer());let pmt=-1,pid=-1,n=0;
+  for(let i=0;i+188<=b.length;i+=188){if(b[i]!==71)return 0;const p=(b[i+1]&31)<<8|b[i+2],a=b[i+3]>>4&2?5+b[i+4]:4;
+    if(p===0&&pmt<0)pmt=(b[i+a+11]&31)<<8|b[i+a+12];
+    else if(p===pmt&&pid<0&&b[i+1]&64){const q=i+a+1,e=q+3+((b[q+1]&15)<<8|b[q+2])-4;for(let k=q+12+((b[q+10]&15)<<8|b[q+11]);k<e;k+=5+((b[k+3]&15)<<8|b[k+4]))if(b[k]===15)pid=(b[k+1]&31)<<8|b[k+2]}
+    else if(p===pid)n++}
+  return n>=8?1:0}catch(e){return 0}}
+(async()=>{const l=(await(await fetch('snd.txt')).text()).trim().split('\n'),out=[];let i=0,d=0,n=0;
+await Promise.all(Array.from({length:40},async()=>{while(i<l.length){const k=i++;out[k]=await one(l[k]);n+=out[k];s.textContent=++d+' of '+l.length+', '+n+' with sound'}}));
+document.getElementById('o').textContent=out.map((v,k)=>v?k:-1).filter(k=>k>=0).join(' ');s.textContent='FINISHED '+n+' of '+l.length})()</script>
