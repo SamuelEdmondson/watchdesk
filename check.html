@@ -1,8 +1,0 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>YouTube camera check</title></head>
-<body style="font:14px monospace;margin:12px"><p>Plays each YouTube camera for a moment and says whether it is live. Add ids after # in the address, separated by commas.</p><div id="p"></div><pre id="o" aria-label="results"></pre>
-<script>
-const ids=location.hash.slice(1).split(',').filter(Boolean),o=document.getElementById('o');let at=-1,pl,timer,bad;
-const next=()=>{clearTimeout(timer);if(++at>=ids.length){o.textContent+='DONE';return}bad='';pl.loadVideoById(ids[at]);timer=setTimeout(done,6500)};
-const done=()=>{const d=pl.getVideoData?.()||{};o.textContent+=ids[at]+' | '+(bad||'state '+pl.getPlayerState()+(d.isLive?' LIVE':' notlive'))+' | '+(pl.getVideoUrl?.()||'').length+' '+(d.title||'').slice(0,60)+' | '+(d.author||'').slice(0,30)+'\n';next()};
-function onYouTubeIframeAPIReady(){pl=new YT.Player('p',{width:480,height:270,playerVars:{autoplay:1,mute:1,playsinline:1},events:{onReady:next,onError:e=>{bad='ERROR '+e.data;clearTimeout(timer);timer=setTimeout(done,300)}}})}
-</script><script src="https://www.youtube.com/iframe_api"></script></body></html>

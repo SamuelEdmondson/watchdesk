@@ -1,13 +1,19 @@
 # Watchdesk 16
 
-Sixteen live cameras at a time on a 1990s security desk, from a list of 548. Everything on screen, including the video decoder, is from-scratch Rust with no libraries, compiled to WebAssembly inside `index.html`.
+Sixteen live cameras at a time on a 1990s security desk, picked from about 2,800, with a map of where they are. Everything on screen, including the video decoder, is from-scratch Rust with no libraries, compiled to WebAssembly inside `index.html`.
 
 Open the page on a phone in Chrome, then use the menu's **Add to Home screen**.
 
-Video comes straight from the cameras' owners and is about 10 seconds behind:
+**On a TV:** `pi-kiosk.sh` turns a Raspberry Pi 4 into a Watchdesk television.
 
-- Wisconsin Department of Transportation (511WI)
-- Maryland Department of Transportation (CHART), for the area nearest Pittsburgh
-- Japan Coast Guard lighthouse and harbour cameras. Source: Japan Coast Guard, open data, CC BY. The browser's own player shows these; everything else is decoded by the Rust code.
+## Whose video this is
 
-This project is not affiliated with any of them.
+It comes straight from the cameras' owners, about 10 seconds behind. This project is not affiliated with any of them. If you own a camera listed here and want it removed, open an issue.
+
+- **US transport departments:** Wisconsin, Maryland, Minnesota, Indiana, California, Colorado, Delaware, South Carolina, Mississippi, Missouri, West Virginia, Hawaii
+- **Cities:** Seoul, Daegu, Changwon, Pohang, Geoje and Sejong (Korea), Macau, Yogyakarta and Tasikmalaya (Indonesia), Astrakhan (Russia), and others
+- **Coast and nature:** WebCOOS, Smithsonian's National Zoo, kukaj.sk, Camsecure, ResortCams, nadmorski24, mazury24, Avista Baleares, and others
+- **Japan Coast Guard** lighthouse and harbour cameras. Source: Japan Coast Guard, open data, CC BY. The browser's own player shows these.
+- **YouTube cameras** play in YouTube's own player.
+
+Camera positions come largely from the MIT-licensed [Argus](https://github.com/GoSlowPoke168/Argus) list. Map outlines: Natural Earth and US Census Bureau, public domain.
