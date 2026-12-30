@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Stream check</title><style>body{font:12px monospace}pre{white-space:pre-wrap;word-break:break-all}</style>
+<p id=s>Checking which open camera streams this browser can read.</p><pre id=o></pre>
+<script>
+// Reads each camera's playlist once and one piece of video, and reports what came back. Hash: #file,from,to
+const [file,a,b]=location.hash.slice(1).split(',');const o=document.getElementById('o'),s=document.getElementById('s');
+const get=(u,big)=>fetch(u,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(12000)});
+async function one(u){let step='list';try{
+  let r=await get(u);if(!r.ok)return 'H'+r.status;let t=await r.text(),at=r.url;if(!t.startsWith('#EXTM3U'))return 'notlist';
+  let codec=(t.match(/CODECS="([^"]+)/)||[])[1]||'',res=(t.match(/RESOLUTION=(\d+x\d+)/)||[])[1]||'';
+  if(t.includes('#EXT-X-STREAM-INF')){step='sub';at=new URL(t.split('\n').find(l=>l.trim()&&l[0]!=='#').trim(),at).href;r=await get(at);if(!r.ok)return 'S'+r.status;t=await r.text()}
+  if(/#EXT-X-KEY:(?!METHOD=NONE)/.test(t))return 'locked';if(t.includes('#EXT-X-ENDLIST'))return 'ended';
+  const L=t.split('\n').map(l=>l.trim()).filter(l=>l&&l[0]!=='#');if(!L.length)return 'empty';
+  step='seg';r=await get(new URL(L[L.length-1],at).href);if(!r.ok)return 'V'+r.status;const n=(await r.arrayBuffer()).byteLength;
+  return 'OK,'+codec.replace(/,/g,'+')+','+res+','+(n>>10)+'K,'+(t.includes('EXT-X-MAP')?'mp4':'ts')+','+((t.match(/TARGETDURATION:(\d+)/)||[])[1]||'')
+}catch(e){return (e.name==='TimeoutError'?'T':'X')+step}}
+(async()=>{const l=(await(await fetch(file)).text()).split('\n').slice(+a||0,+b||undefined),out=[];let i=0,done=0;
+await Promise.all(Array.from({length:40},async()=>{while(i<l.length){const k=i++;out[k]=await one(l[k]);done++;s.textContent=done+' of '+l.length}}));
+o.textContent=out.map((r,k)=>(k+(+a||0))+':'+r).join(' ');s.textContent='FINISHED '+l.length+', '+out.filter(r=>r.startsWith('OK')).length+' OK'})()
+</script>
