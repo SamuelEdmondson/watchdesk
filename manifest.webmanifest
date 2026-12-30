@@ -1,0 +1,2 @@
+{"name":"Watchdesk 16","short_name":"Watchdesk","description":"Sixteen live traffic cameras on a 1990s security desk","start_url":"./","scope":"./","display":"standalone","background_color":"#24565b","theme_color":"#c9c5b9",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
