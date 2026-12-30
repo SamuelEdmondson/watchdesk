@@ -4,7 +4,7 @@ Sixteen live cameras at a time on a 1990s security desk, picked from about 2,800
 
 Open the page on a phone in Chrome, then use the menu's **Add to Home screen**.
 
-**On a TV:** `pi-kiosk.sh` turns a Raspberry Pi 4 into a Watchdesk television.
+**On a TV:** open `samueledmondson.github.io/watchdesk/tv` in its browser for one big camera and the map, changing every half minute. `pi-kiosk.sh` turns a Raspberry Pi 4 into a Watchdesk television.
 
 ## Whose video this is
 
@@ -17,3 +17,5 @@ It comes straight from the cameras' owners, about 10 seconds behind. This projec
 - **YouTube cameras** play in YouTube's own player.
 
 Camera positions come largely from the MIT-licensed [Argus](https://github.com/GoSlowPoke168/Argus) list. Map outlines: Natural Earth and US Census Bureau, public domain.
+
+The detector is the YOLOX-Nano network by Megvii (Apache License 2.0), run by our own Rust code. The enlarging filters were trained on the BSDS500 photographs.
