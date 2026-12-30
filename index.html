@@ -126,8 +126,8 @@ WebAssembly.instantiate(raw,{}).then(({instance:{exports:x}})=>{
       if(!p.q.length){const n=x.tv_take(p.i);if(n)p.q.push(new Uint8Array(x.memory.buffer,x.tv_at(),n).slice())}
       try{const v=p.v;if(v.buffered.length&&v.currentTime-v.buffered.start(0)>40){p.sb.remove(0,v.currentTime-10);return}
         if(p.q.length){p.sb.appendBuffer(p.q[0]);p.q.shift()}}catch(e){if(e.name==='QuotaExceededError'&&p.v.currentTime>5)p.sb.remove(0,p.v.currentTime-3);else p.bad=true}};
-    const get=async(id,u)=>{let st=0,to=u,b=new Uint8Array;try{const r=await fetch(u,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});to=r.url||u;b=new Uint8Array(await r.arrayBuffer());st=r.status}catch(e){}
-      flying--;const a=enc.encode(to),p=x.room(a.length+b.length),m=new Uint8Array(x.memory.buffer);m.set(a,p);m.set(b,p+a.length);x.tv_answer(clock(),id,st,a.length,b.length)};
+    const log=[],get=async(id,u)=>{const t=clock();let st=0,to=u,b=new Uint8Array;try{const r=await fetch(u,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(12000)});to=r.url||u;b=new Uint8Array(await r.arrayBuffer());st=r.status}catch(e){}
+      flying--;if(hud){log.push(((clock()-t)/1000).toFixed(1)+' s  '+st+'  '+(b.length>>10)+' KB  '+u.slice(8,80));if(log.length>9)log.shift()}const a=enc.encode(to),p=x.room(a.length+b.length),m=new Uint8Array(x.memory.buffer);m.set(a,p);m.set(b,p+a.length);x.tv_answer(clock(),id,st,a.length,b.length)};
     const ahead=v=>{const b=v.buffered;return b.length?b.end(b.length-1)-v.currentTime:0};
     moved=clock();
     const turn=()=>{const now=clock();x.time(now);
@@ -137,7 +137,7 @@ WebAssembly.instantiate(raw,{}).then(({instance:{exports:x}})=>{
         if(!p.whole){const b=v.buffered;if(!p.begun&&b.length){p.begun=true;if(b.start(0)>0)v.currentTime=b.start(0)+.01}x.tv_seen(p.i,v.currentTime*1000)}
         // Enough in hand to run without a hitch, or it has had its time and gets by with less.
         const a=ahead(v);p.ready||=v.readyState>=2&&v.videoWidth>0&&(p.whole?v.readyState>=3:a>7||a>2&&now-p.since>9000);
-        if(p.bad||!p.whole&&x.tv_dead(p.i)||!p.ready&&now-p.since>25000){p.bad&&broken++;x.eye_failed(p.i,p.cam);p.cam=-2;continue}
+        if(p.bad||!p.whole&&x.tv_dead(p.i)||!p.ready&&(now-p.since>22000||now-p.since>9000&&!v.videoWidth)){p.bad&&broken++;x.eye_failed(p.i,p.cam);p.cam=-2;continue}
         if(p.ready)x.alive(p.i,p.cam,v.videoWidth,v.videoHeight)}
       const f=two.findIndex(p=>p.ready&&x.window(p.i));
       if(f>=0){const p=two[f],v=p.v;
@@ -148,7 +148,7 @@ WebAssembly.instantiate(raw,{}).then(({instance:{exports:x}})=>{
       two.forEach((p,i)=>{const s=i===front||p.v.readyState>=2?'visible':'hidden';if(p.v.style.visibility!==s)p.v.style.visibility=s});
       const w=x.window(0)||x.window(1);if(w){const r=cv.getBoundingClientRect(),[X,Y,W,H]=new Int32Array(x.memory.buffer,w,4),k=r.width/W0,q=r.height/H0,z=[r.left+scrollX+X*k,r.top+scrollY+Y*q,W*k,H*q].map(n=>Math.round(n)+'px');if(z.join()!==place){place=z.join();for(const{v}of two)[v.style.left,v.style.top,v.style.width,v.style.height]=z}}
       if(x.draw()){img.data.set(new Uint8Array(x.memory.buffer,x.pixels(),W0*H0*4));uc.putImageData(img,0,0);cx.drawImage(ui,0,0,W0*S,H0*S)}
-      if(hud){const p=two[front],g=p?.v.getVideoPlaybackQuality?.(),t=performance.now();hud.textContent='chip mode   cores '+navigator.hardwareConcurrency+'  screen '+innerWidth+'x'+innerHeight+'x'+devicePixelRatio+(p?'\nvideo '+p.v.videoWidth+'x'+p.v.videoHeight+'  in hand '+ahead(p.v).toFixed(1)+' s\nshown '+(g?.totalVideoFrames??'?')+'  dropped '+(g?.droppedVideoFrames??'?'):'')+'\nnext in hand '+ahead(two[front===0?1:0].v).toFixed(1)+' s\nour work '+(clock()-now)+' ms   refused '+broken+'\n'+navigator.userAgent.slice(0,150)}
+      if(hud){const p=two[front],g=p?.v.getVideoPlaybackQuality?.(),t=performance.now();hud.textContent='chip mode   cores '+navigator.hardwareConcurrency+'  screen '+innerWidth+'x'+innerHeight+'x'+devicePixelRatio+(p?'\nvideo '+p.v.videoWidth+'x'+p.v.videoHeight+'  in hand '+ahead(p.v).toFixed(1)+' s\nshown '+(g?.totalVideoFrames??'?')+'  dropped '+(g?.droppedVideoFrames??'?'):'')+'\nnext in hand '+ahead(two[front===0?1:0].v).toFixed(1)+' s\nour work '+(clock()-now)+' ms   refused '+broken+'\nwaiting for next '+((now-(two[front===0?1:0].since||now))/1000).toFixed(0)+' s\n'+navigator.userAgent.slice(0,150)+'\n'+log.join('\n')}
       // The chip refuses everything: let Rust decode after all. Nothing new for minutes: start afresh.
       if(broken>=5&&front<0){location.hash='#nightsoft';location.reload();return}
       if(now-moved>240000&&navigator.onLine){location.reload();return}
