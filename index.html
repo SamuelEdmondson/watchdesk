@@ -84,9 +84,10 @@ WebAssembly.instantiate(raw,{}).then(({instance:{exports:x}})=>{
   // Decoding goes to other cores, so this thread only paints. Each camera place always goes to the same worker.
   const SIZE=352*264*4,team=[];
   // How much video this machine can take is measured, not guessed: work done against time spent, aiming to keep the cores half busy.
-  let toil=0,room=48,reckon=0,lost=0;
+  let toil=0,room=Math.max(16,Math.min(48,12*Math.min(7,(navigator.hardwareConcurrency||4)-1))),reckon=0,lost=0;
+  x.allow(room);
   const measure=now=>{if(now-reckon<3000)return;const s=(now-reckon)/1000,u=x.used();reckon=now;
-    if(team.length&&toil>50&&u>8){const can=u*team.length*500*s/toil,bad=x.stat(1)-lost>6;room+=((bad?Math.min(can,u*.85):can)-room)*.3;room=Math.max(24,Math.min(160,room))}
+    if(team.length&&toil>50&&u>8){const can=u*team.length*500*s/toil,bad=x.stat(1)-lost>6;room+=((bad?Math.min(can,u*.85):can)-room)*.3;room=Math.max(16,Math.min(160,room))}
     lost=x.stat(1);toil=0;x.allow(Math.round(room))};
   const code=`let x;const wait=[];const run=b=>{const h=new Uint32Array(b,0,5),p=x.room(b.byteLength);new Uint8Array(x.memory.buffer).set(new Uint8Array(b),p);
     const t=performance.now(),r=x.bench_run(),px=r===1?new Uint8Array(x.memory.buffer,x.shot(),${SIZE}).slice().buffer:null;postMessage([h[0],h[1],h[3],h[4],r,px,x.bench_size(),performance.now()-t],px?[px]:[])};
