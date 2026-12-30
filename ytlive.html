@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><title>YouTube live check</title><style>pre{font:12px monospace}</style><p id=s>Checking public live thumbnails.</p><pre id=o></pre><script>
+// YouTube serves a live thumbnail only while a stream is on air; otherwise a small grey stand-in comes back.
+const s=document.getElementById('s'),live=id=>new Promise(d=>{const i=new Image;i.onload=()=>d(i.naturalWidth>200?1:0);i.onerror=()=>d(0);i.src='https://i.ytimg.com/vi/'+id+'/mqdefault_live.jpg'});
+(async()=>{const l=(await(await fetch('yt.txt')).text()).split('\n'),out=[];let i=0,n=0;
+await Promise.all(Array.from({length:24},async()=>{while(i<l.length){const k=i++;out[k]=await live(l[k]);n+=out[k];s.textContent=k+' of '+l.length}}));
+let h='';for(let k=0;k<l.length;k+=4)h+=(out[k]*8+(out[k+1]||0)*4+(out[k+2]||0)*2+(out[k+3]||0)).toString(16);
+document.getElementById('o').textContent=h.match(/.{1,100}/g).join('\n');s.textContent='FINISHED '+n+' live of '+l.length})()</script>
